@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 职业院校教师与专业管理系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #165DFF;
+            --primary-hover: #4080FF;
+            --primary-light: rgba(22, 93, 255, 0.1);
+            --secondary: #36CFC9;
+            --danger: #F53F3F;
+            --success: #00B42A;
+            --warning: #FF7D00;
+            --text-primary: #1D2129;
+            --text-secondary: #4E596B;
+            --text-tertiary: #86909C;
+            --border: #E5E6EB;
+            --bg: #F7F8FA;
+            --white: #FFFFFF;
+            --sidebar-width: 240px;
+            --header-height: 60px;
+        }
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .header {
+            height: var(--header-height);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            width: var(--sidebar-width);
+        }
+        .header-actions {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .user-info:hover { background: var(--bg); }
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        .user-details { line-height: 1.4; }
+        .user-name { font-size: 14px; font-weight: 500; }
+        .user-role { font-size: 12px; color: var(--text-tertiary); }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 90;
+        }
+        .menu-group { padding: 16px 0; }
+        .menu-title {
+            padding: 8px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .menu-item:hover { background: var(--primary-light); color: var(--primary); }
+        .menu-item.active { background: var(--primary-light); color: var(--primary); border-left-color: var(--primary); font-weight: 500; }
+        .menu-item i { width: 20px; text-align: center; font-size: 16px; }
+        .menu-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 24px;
+            min-height: calc(100vh - var(--header-height));
+        }
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .page-title { font-size: 24px; font-weight: 700; }
+        .page-actions { display: flex; gap: 12px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--white);
+            color: var(--text-primary);
+        }
+        .btn:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger); border-color: var(--danger); color: var(--white); }
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .stat-icon.blue { background: var(--primary-light); color: var(--primary); }
+        .stat-icon.green { background: rgba(0, 180, 42, 0.1); color: var(--success); }
+        .stat-icon.orange { background: rgba(255, 125, 0, 0.1); color: var(--warning); }
+        .stat-icon.red { background: rgba(245, 63, 63, 0.1); color: var(--danger); }
+        .stat-content { flex: 1; }
+        .stat-value { font-size: 28px; font-weight: 700; line-height: 1.2; }
+        .stat-label { font-size: 14px; color: var(--text-tertiary); }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { font-size: 13px; font-weight: 600; color: var(--text-tertiary); background: var(--bg); }
+        tr:hover { background: var(--bg); }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-success { background: rgba(0, 180, 42, 0.1); color: var(--success); }
+        .status-warning { background: rgba(255, 125, 0, 0.1); color: var(--warning); }
+        .status-danger { background: rgba(245, 63, 63, 0.1); color: var(--danger); }
+        .status-info { background: var(--primary-light); color: var(--primary); }
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        .pagination button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pagination button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+        .pagination button.active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .search-input:focus { outline: none; border-color: var(--primary); }
+        select {
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--white);
+            min-width: 120px;
+        }
+        select:focus { outline: none; border-color: var(--primary); }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        .modal {
+            background: var(--white);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 20px;
+            color: var(--text-tertiary);
+        }
+        .modal-close:hover { background: var(--bg); color: var(--text-primary); }
+        .modal-body { padding: 24px; }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+        .form-control {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+        textarea.form-control { height: auto; min-height: 100px; padding: 12px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            background: none;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background: var(--primary-light); }
+        .action-btn.danger { color: var(--danger); }
+        .action-btn.danger:hover { background: rgba(245, 63, 63, 0.1); }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-tertiary); }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .loading { display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .dropdown { position: relative; }
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            min-width: 160px;
+            display: none;
+            z-index: 1000;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item { padding: 10px 16px; cursor: pointer; transition: background 0.2s; }
+        .dropdown-item:hover { background: var(--bg); }
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>管理系统</span>
+        </div>
+        <div class="header-actions">
+            <div class="dropdown">
+                <div class="user-info" id="userMenu">
+                    <div class="user-avatar" id="userAvatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">张三</div>
+                        <div class="user-role" id="userRole">管理员</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: var(--text-tertiary); font-size: 12px;"></i>
+                </div>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <div class="dropdown-item" onclick="showProfile()"><i class="fas fa-user"></i> 个人中心</div>
+                    <div class="dropdown-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <nav class="sidebar" id="sidebar">
+        <div class="menu-group" id="menuContainer"></div>
+    </nav>
+    <main class="main-content" id="mainContent"></main>
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+    <div id="toastContainer"></div>
+    <script>
+        const API_BASE = '/api';
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let pagination = { page: 1, page_size: 20, total: 0 };
+        const menus = {
+            1: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'departments', icon: 'fa-building', title: '系部管理' },
+                { id: 'teachers', icon: 'fa-users', title: '教师管理' },
+                { id: 'trainings', icon: 'fa-chalkboard-teacher', title: '培训管理' },
+                { id: 'certificates', icon: 'fa-certificate', title: '证书管理' },
+                { id: 'majors', icon: 'fa-book', title: '专业管理' }
+            ],
+            2: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'teachers', icon: 'fa-users', title: '教师管理' },
+                { id: 'trainings', icon: 'fa-chalkboard-teacher', title: '培训管理' },
+                { id: 'certificates', icon: 'fa-certificate', title: '证书管理' },
+                { id: 'transformation', icon: 'fa-exchange-alt', title: '转型管理' }
+            ],
+            3: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'majors', icon: 'fa-book', title: '专业管理' },
+                { id: 'talent_gaps', icon: 'fa-user-plus', title: '人才缺口' }
+            ],
+            4: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'courses', icon: 'fa-book-open', title: '课程管理' },
+                { id: 'knowledge_points', icon: 'fa-lightbulb', title: '知识点管理' },
+                { id: 'jobs', icon: 'fa-briefcase', title: '岗位管理' },
+                { id: 'questions', icon: 'fa-question-circle', title: '题库管理' }
+            ],
+            5: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'courses', icon: 'fa-book-open', title: '课程管理' },
+                { id: 'knowledge_points', icon: 'fa-lightbulb', title: '知识点管理' },
+                { id: 'questions', icon: 'fa-question-circle', title: '题库管理' },
+                { id: 'papers', icon: 'fa-file-alt', title: '试卷管理' }
+            ],
+            6: [
+                { id: 'dashboard', icon: 'fa-home', title: '首页概览' },
+                { id: 'profile', icon: 'fa-user', title: '个人信息' },
+                { id: 'certificates', icon: 'fa-certificate', title: '我的证书' },
+                { id: 'trainings', icon: 'fa-chalkboard-teacher', title: '培训报名' },
+                { id: 'transformation', icon: 'fa-exchange-alt', title: '转型申请' }
+            ]
+        };
+        async function api(url, options = {}) {
+            const response = await fetch(API_BASE + url, {
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                ...options
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || '请求失败');
+            return data;
+        }
+        function toast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast toast-${type}`;
+            toastEl.textContent = message;
+            container.appendChild(toastEl);
+            setTimeout(() => toastEl.remove(), 3000);
+        }
+        function showModal(title, content) {
+            document.getElementById('modalContent').innerHTML = `
+                <div class="modal-header">
+                    <h3 class="modal-title">${title}</h3>
+                    <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">${content}</div>
+            `;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+        function renderPagination(total, page, pageSize) {
+            const totalPages = Math.ceil(total / pageSize);
+            let html = '';
+            html += `<button ${page <= 1 ? 'disabled' : ''} onclick="goPage(${page - 1})"><i class="fas fa-chevron-left"></i></button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= page - 2 && i <= page + 2)) {
+                    html += `<button class="${i === page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+                } else if (i === page - 3 || i === page + 3) {
+                    html += '<button disabled>...</button>';
+                }
+            }
+            html += `<button ${page >= totalPages ? 'disabled' : ''} onclick="goPage(${page + 1})"><i class="fas fa-chevron-right"></i></button>`;
+            return `<div class="pagination">${html}</div>`;
+        }
+        async function checkAuth() {
+            try {
+                const userData = localStorage.getItem('user');
+                if (!userData) throw new Error('未登录');
+                currentUser = JSON.parse(userData);
+                if (!localStorage.getItem('token')) throw new Error('会话过期');
+                initUI();
+            } catch (error) {
+                window.location.href = '/index.html';
+            }
+        }
+        function initUI() {
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0);
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role_name;
+            renderMenu();
+            loadPage('dashboard');
+        }
+        function renderMenu() {
+            const roleId = currentUser.role_id;
+            const roleMenus = menus[roleId] || menus[6];
+            const html = roleMenus.map(menu => `
+                <div class="menu-item ${menu.id === currentPage ? 'active' : ''}" data-page="${menu.id}" onclick="loadPage('${menu.id}')">
+                    <i class="fas ${menu.icon}"></i>
+                    <span>${menu.title}</span>
+                </div>
+            `).join('');
+            document.getElementById('menuContainer').innerHTML = html;
+        }
+        async function loadPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.page === page);
+            });
+            const content = document.getElementById('mainContent');
+            content.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            try {
+                let html = '';
+                switch (page) {
+                    case 'dashboard':
+                        html = await renderDashboard();
+                        break;
+                    case 'teachers':
+                        html = await renderTeachers();
+                        break;
+                    case 'trainings':
+                        html = await renderTrainings();
+                        break;
+                    case 'certificates':
+                        html = await renderCertificates();
+                        break;
+                    case 'majors':
+                        html = await renderMajors();
+                        break;
+                    case 'courses':
+                        html = await renderCourses();
+                        break;
+                    case 'profile':
+                        html = await renderProfile();
+                        break;
+                    default:
+                        html = '<div class="empty-state"><i class="fas fa-folder-open"></i><p>页面开发中...</p></div>';
+                }
+                content.innerHTML = html;
+            } catch (error) {
+                content.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>${error.message}</p></div>`;
+            }
+        }
+        async function renderDashboard() {
+            const stats = await api('/dashboard');
+            const roleId = currentUser.role_id;
+            let statsCards = '';
+            if (roleId === 1 || roleId === 2) {
+                statsCards = `
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-users"></i></div><div class="stat-content"><div class="stat-value">${stats.data.teacher_count || 0}</div><div class="stat-label">教师总数</div></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-book"></i></div><div class="stat-content"><div class="stat-value">${stats.data.major_count || 0}</div><div class="stat-label">专业数量</div></div></div>
+                    <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-chalkboard-teacher"></i></div><div class="stat-content"><div class="stat-value">${stats.data.pending_trainings || 0}</div><div class="stat-label">待审核报名</div></div></div>
+                    <div class="stat-card"><div class="stat-icon red"><i class="fas fa-award"></i></div><div class="stat-content"><div class="stat-value">${stats.data.double_teacher_count || 0}</div><div class="stat-label">双师认定</div></div></div>
+                `;
+            } else if (roleId === 6) {
+                statsCards = `
+                    <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-certificate"></i></div><div class="stat-content"><div class="stat-value">${stats.data.my_certificates_passed || 0}</div><div class="stat-label">已通过证书</div></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><i class="fas fa-chalkboard-teacher"></i></div><div class="stat-content"><div class="stat-value">${stats.data.my_trainings || 0}</div><div class="stat-label">已完成培训</div></div></div>
+                `;
+            }
+            return `
+                <div class="page-header"><h1 class="page-title">首页概览</h1></div>
+                <div class="stats-grid">${statsCards}</div>
+                <div class="card"><div class="card-title"><i class="fas fa-info-circle"></i> 欢迎回来，${currentUser.name}</div><p style="color: var(--text-secondary);">当前角色：${currentUser.role_name}</p></div>
+            `;
+        }
+        async function renderTeachers() {
+            if (currentUser.role_id > 2) return '<div class="empty-state"><i class="fas fa-lock"></i><p>没有权限访问此页面</p></div>';
+            pagination.page = 1;
+            return renderTeachersList();
+        }
+        async function renderTeachersList() {
+            const params = new URLSearchParams({ page: pagination.page, page_size: pagination.page_size });
+            if (document.getElementById('searchKeyword')) {
+                const kw = document.getElementById('searchKeyword').value;
+                if (kw) params.append('keyword', kw);
+            }
+            const result = await api('/teachers?' + params.toString());
+            pagination.total = result.data.pagination.total;
+            const teachers = result.data.list || [];
+            const html = `
+                <div class="page-header">
+                    <h1 class="page-title">教师管理</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" onclick="showAddTeacherModal()"><i class="fas fa-plus"></i> 添加教师</button>
+                    </div>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="searchKeyword" class="search-input" placeholder="搜索姓名/身份证号" onkeyup="if(event.key==='Enter')renderTeachersList()">
+                    <button class="btn" onclick="renderTeachersList()"><i class="fas fa-search"></i> 搜索</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>姓名</th><th>身份证号</th><th>系部</th><th>角色</th><th>手机</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>
+                                ${teachers.map(t => `
+                                    <tr>
+                                        <td>${t.name}</td>
+                                        <td>${t.id_card_masked || '***'}</td>
+                                        <td>${t.dept_name || '-'}</td>
+                                        <td>${t.role_name || '-'}</td>
+                                        <td>${t.phone || '-'}</td>
+                                        <td><span class="status ${t.status === 1 ? 'status-success' : 'status-danger'}">${t.status === 1 ? '启用' : '禁用'}</span></td>
+                                        <td><button class="action-btn" onclick="showTeacherDetail(${t.id})">详情</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${renderPagination(pagination.total, pagination.page, pagination.page_size)}
+                </div>
+            `;
+            return html;
+        }
+        function goPage(page) {
+            pagination.page = page;
+            if (currentPage === 'teachers') renderTeachersList();
+        }
+        function showAddTeacherModal() {
+            showModal('添加教师', `
+                <form id="addTeacherForm">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">身份证号 *</label><input type="text" name="id_card" class="form-control" maxlength="18" required></div>
+                        <div class="form-group"><label class="form-label">姓名 *</label><input type="text" name="name" class="form-control" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">手机</label><input type="tel" name="phone" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">邮箱</label><input type="email" name="email" class="form-control"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">职称</label><input type="text" name="title" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">教龄</label><input type="number" name="teaching_age" class="form-control" min="0"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">角色</label><select name="role_id" class="form-control"><option value="6">普通教师</option><option value="3">系部管理员</option><option value="4">专业管理员</option><option value="5">课程负责人</option></select></div>
+                </form>
+            `);
+            document.querySelector('.modal-footer').innerHTML = `
+                <button class="btn" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitAddTeacher()">保存</button>
+            `;
+        }
+        async function submitAddTeacher() {
+            const form = document.getElementById('addTeacherForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            try {
+                await api('/teachers', { method: 'POST', body: JSON.stringify(data) });
+                toast('添加成功');
+                closeModal();
+                renderTeachersList();
+            } catch (error) { toast(error.message, 'error'); }
+        }
+        async function renderTrainings() {
+            pagination.page = 1;
+            return renderTrainingsList();
+        }
+        async function renderTrainingsList() {
+            const result = await api('/trainings?page=' + pagination.page + '&page_size=' + pagination.page_size);
+            pagination.total = result.data.pagination.total;
+            const trainings = result.data.list || [];
+            return `
+                <div class="page-header"><h1 class="page-title">培训管理</h1>
+                    ${currentUser.role_id <= 2 ? '<button class="btn btn-primary" onclick="showAddTrainingModal()"><i class="fas fa-plus"></i> 发布培训</button>' : ''}
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>培训名称</th><th>时间</th><th>地点</th><th>报名/上限</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>
+                                ${trainings.map(t => `
+                                    <tr>
+                                        <td>${t.training_name}</td>
+                                        <td>${t.start_time?.split(' ')[0]} ~ ${t.end_time?.split(' ')[0]}</td>
+                                        <td>${t.location || '-'}</td>
+                                        <td>${t.signed_count || 0} / ${t.max_people}</td>
+                                        <td><span class="status ${t.status === 1 ? 'status-success' : 'status-warning'}">${t.status === 1 ? '公示中' : '已结束'}</span></td>
+                                        <td><button class="action-btn" onclick="alert('详情开发中')">详情</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${renderPagination(pagination.total, pagination.page, pagination.page_size)}
+                </div>
+            `;
+        }
+        function showAddTrainingModal() {
+            showModal('发布培训', `
+                <form id="addTrainingForm">
+                    <div class="form-group"><label class="form-label">培训名称 *</label><input type="text" name="training_name" class="form-control" required></div>
+                    <div class="form-group"><label class="form-label">培训内容</label><textarea name="content" class="form-control"></textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">开始时间 *</label><input type="datetime-local" name="start_time" class="form-control" required></div>
+                        <div class="form-group"><label class="form-label">结束时间 *</label><input type="datetime-local" name="end_time" class="form-control" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">报名截止</label><input type="datetime-local" name="sign_deadline" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">人数上限</label><input type="number" name="max_people" class="form-control" value="50"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">地点</label><input type="text" name="location" class="form-control"></div>
+                </form>
+            `);
+            document.querySelector('.modal-footer').innerHTML = `
+                <button class="btn" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitAddTraining()">发布</button>
+            `;
+        }
+        async function submitAddTraining() {
+            const form = document.getElementById('addTrainingForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            try {
+                await api('/trainings', { method: 'POST', body: JSON.stringify(data) });
+                toast('发布成功');
+                closeModal();
+                renderTrainingsList();
+            } catch (error) { toast(error.message, 'error'); }
+        }
+        async function renderCertificates() {
+            const result = await api('/certificates?page=1&page_size=20');
+            const certs = result.data.list || [];
+            return `
+                <div class="page-header"><h1 class="page-title">${currentUser.role_id <= 2 ? '证书管理' : '我的证书'}</h1></div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>证书名称</th><th>教师</th><th>颁发机构</th><th>颁发时间</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>
+                                ${certs.map(c => `
+                                    <tr>
+                                        <td>${c.cert_name}</td>
+                                        <td>${c.teacher_name || '-'}</td>
+                                        <td>${c.issuer || '-'}</td>
+                                        <td>${c.issue_time || '-'}</td>
+                                        <td><span class="status ${c.audit_status === 1 ? 'status-success' : c.audit_status === 2 ? 'status-danger' : 'status-warning'}">${['','通过','驳回'][c.audit_status] || '待审核'}</span></td>
+                                        <td>${currentUser.role_id <= 2 ? `<button class="action-btn" onclick="auditCert(${c.id}, 1)">通过</button>` : ''}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        async function auditCert(id, status) {
+            try {
+                await api('/certificates', { method: 'POST', body: JSON.stringify({ id, status }) });
+                toast('审核成功');
+                renderCertificates();
+            } catch (error) { toast(error.message, 'error'); }
+        }
+        async function renderMajors() {
+            const result = await api('/majors?page=1&page_size=20');
+            const majors = result.data.list || [];
+            return `
+                <div class="page-header"><h1 class="page-title">专业管理</h1>
+                    ${currentUser.role_id <= 3 ? '<button class="btn btn-primary" onclick="showAddMajorModal()"><i class="fas fa-plus"></i> 添加专业</button>' : ''}
+                </div>
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>专业编码</th><th>专业名称</th><th>所属系部</th><th>负责人</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>
+                                ${majors.map(m => `
+                                    <tr>
+                                        <td>${m.major_code}</td>
+                                        <td>${m.major_name}</td>
+                                        <td>${m.dept_name || '-'}</td>
+                                        <td>${m.leader_name || '-'}</td>
+                                        <td><span class="status ${m.status === 1 ? 'status-success' : m.status === 0 ? 'status-warning' : 'status-danger'}">${['','已公示','禁用'][m.status] || '待审核'}</span></td>
+                                        <td><button class="action-btn">详情</button></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        function showAddMajorModal() {
+            showModal('添加专业', `
+                <form id="addMajorForm">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">专业编码 *</label><input type="text" name="major_code" class="form-control" required></div>
+                        <div class="form-group"><label class="form-label">专业名称 *</label><input type="text" name="major_name" class="form-control" required></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">专业方向</label><input type="text" name="major_direction" class="form-control"></div>
+                    <div class="form-group"><label class="form-label">培养目标</label><textarea name="training_target" class="form-control"></textarea></div>
+                    <div class="form-group"><label class="form-label">核心课程</label><textarea name="core_courses" class="form-control"></textarea></div>
+                </form>
+            `);
+            document.querySelector('.modal-footer').innerHTML = `
+                <button class="btn" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitAddMajor()">保存</button>
+            `;
+        }
+        async function submitAddMajor() {
+            const form = document.getElementById('addMajorForm');
+            const data = Object.fromEntries(new FormData(form));
+            try {
+                await api('/majors', { method: 'POST', body: JSON.stringify(data) });
+                toast('添加成功');
+                closeModal();
+                renderMajors();
+            } catch (error) { toast(error.message, 'error'); }
+        }
+        async function renderCourses() {
+            return `
+                <div class="page-header"><h1 class="page-title">课程管理</h1><button class="btn btn-primary" onclick="showAddCourseModal()"><i class="fas fa-plus"></i> 添加课程</button></div>
+                <div class="card"><div class="empty-state"><i class="fas fa-book-open"></i><p>课程列表加载中...</p></div></div>
+            `;
+        }
+        function showAddCourseModal() {
+            showModal('添加课程', `
+                <form id="addCourseForm">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">课程编码 *</label><input type="text" name="course_code" class="form-control" required></div>
+                        <div class="form-group"><label class="form-label">课程名称 *</label><input type="text" name="course_name" class="form-control" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">课程类型</label><select name="course_type" class="form-control"><option value="理论">理论</option><option value="实践">实践</option><option value="理论+实践">理论+实践</option></select></div>
+                        <div class="form-group"><label class="form-label">学分</label><input type="number" name="credit" class="form-control" step="0.5"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">课程大纲</label><textarea name="outline" class="form-control"></textarea></div>
+                </form>
+            `);
+            document.querySelector('.modal-footer').innerHTML = `<button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitAddCourse()">保存</button>`;
+        }
+        async function submitAddCourse() {
+            const data = Object.fromEntries(new FormData(document.getElementById('addCourseForm')));
+            try { await api('/courses', { method: 'POST', body: JSON.stringify(data) }); toast('添加成功'); closeModal(); renderCourses(); } catch (e) { toast(e.message, 'error'); }
+        }
+        async function renderProfile() {
+            const data = await api('/teachers/profile');
+            const info = data.data;
+            return `
+                <div class="page-header"><h1 class="page-title">个人信息</h1></div>
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                        <div class="form-group"><label class="form-label">姓名</label><div style="padding: 8px 0;">${info.name}</div></div>
+                        <div class="form-group"><label class="form-label">身份证号</label><div style="padding: 8px 0;">${info.id_card_masked}</div></div>
+                        <div class="form-group"><label class="form-label">手机号</label><div style="padding: 8px 0;">${info.phone || '-'}</div></div>
+                        <div class="form-group"><label class="form-label">邮箱</label><div style="padding: 8px 0;">${info.email || '-'}</div></div>
+                        <div class="form-group"><label class="form-label">系部</label><div style="padding: 8px 0;">${info.dept_name || '-'}</div></div>
+                        <div class="form-group"><label class="form-label">职称</label><div style="padding: 8px 0;">${info.title || '-'}</div></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">我的统计</div>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-certificate"></i></div><div class="stat-content"><div class="stat-value">${info.cert_passed || 0}</div><div class="stat-label">已通过证书</div></div></div>
+                        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-chalkboard-teacher"></i></div><div class="stat-content"><div class="stat-value">${info.training_total || 0}</div><div class="stat-label">培训次数</div></div></div>
+                        <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-award"></i></div><div class="stat-content"><div class="stat-value">${info.is_double_teacher ? '是' : '否'}</div><div class="stat-label">双师认定</div></div></div>
+                    </div>
+                </div>
+            `;
+        }
+        function showProfile() { loadPage('profile'); closeDropdown(); }
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/index.html';
+        }
+        function closeDropdown() { document.getElementById('dropdownMenu').classList.remove('show'); }
+        document.getElementById('userMenu').addEventListener('click', () => { document.getElementById('dropdownMenu').classList.toggle('show'); });
+        document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown')) closeDropdown(); });
+        document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+        checkAuth();
+    </script>
+</body>
+</html>

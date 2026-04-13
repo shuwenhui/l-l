@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职业院校教师与专业管理系统 - 功能演示</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #165DFF;
+            --primary-hover: #4080FF;
+            --primary-light: rgba(22, 93, 255, 0.1);
+            --secondary: #36CFC9;
+            --danger: #F53F3F;
+            --success: #00B42A;
+            --warning: #FF7D00;
+            --text-primary: #1D2129;
+            --text-secondary: #4E596B;
+            --text-tertiary: #86909C;
+            --border: #E5E6EB;
+            --bg: #F7F8FA;
+            --white: #FFFFFF;
+        }
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 20px 40px;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .hero p {
+            font-size: 18px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .demo-info {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .demo-info h2 {
+            font-size: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .demo-info h2 i { color: var(--primary); }
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .account-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .account-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22,93,255,0.15);
+        }
+        .account-card h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .account-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .account-card .demo-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .account-card:hover .demo-btn {
+            background: var(--primary-hover);
+        }
+        .features {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+        .features h2 {
+            text-align: center;
+            color: white;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .feature-card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--primary-light);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            color: var(--primary);
+        }
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .feature-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .architecture {
+            max-width: 1000px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+        .architecture h2 {
+            text-align: center;
+            color: white;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+        .arch-diagram {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .arch-layer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .arch-item {
+            padding: 20px 40px;
+            background: var(--bg);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        .arch-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .arch-item.client { background: var(--primary-light); border-color: var(--primary); }
+        .arch-item.server { background: rgba(54, 207, 201, 0.1); border-color: var(--secondary); }
+        .arch-item.database { background: rgba(255, 125, 0, 0.1); border-color: var(--warning); }
+        .arch-arrow {
+            font-size: 24px;
+            color: var(--text-tertiary);
+        }
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .tech-badge {
+            padding: 8px 16px;
+            background: var(--bg);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .arch-layer { flex-direction: column; }
+            .arch-arrow { transform: rotate(90deg); }
+        }
+        /* 模拟登录弹窗 */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .login-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 440px;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+        .login-modal.show .login-box {
+            transform: translateY(0);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .login-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .login-header p {
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .login-btn {
+            width: 100%;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .login-btn:hover {
+            background: var(--primary-hover);
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            background: var(--bg);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-tertiary);
+        }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert-error {
+            background: rgba(245, 63, 63, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(245, 63, 63, 0.2);
+        }
+        .demo-notice {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-top: 20px;
+            color: white;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1><i class="fas fa-graduation-cap"></i> 职业院校教师与专业管理系统</h1>
+        <p>Vocational College Teacher & Major Management System</p>
+        <div class="demo-notice">
+            <i class="fas fa-info-circle"></i> 这是一个功能演示页面，点击下方测试账号可直接预览系统界面
+        </div>
+    </div>
+    
+    <div class="demo-info">
+        <h2><i class="fas fa-user-shield"></i> 选择测试账号登录</h2>
+        <div class="account-grid">
+            <div class="account-card" onclick="showLogin('学校管理员', 1)">
+                <h4><i class="fas fa-crown"></i> 学校管理员</h4>
+                <p>全系统只读权限，系部管理</p>
+                <p>账号: 110101199001011234</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+            <div class="account-card" onclick="showLogin('教师工作部管理员', 2)">
+                <h4><i class="fas fa-chalkboard-teacher"></i> 教师工作部管理员</h4>
+                <p>培训、双师认定、教师信息管理</p>
+                <p>账号: 110101199002022345</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+            <div class="account-card" onclick="showLogin('系部管理员', 3)">
+                <h4><i class="fas fa-building"></i> 系部管理员</h4>
+                <p>专业管理、人才缺口发布</p>
+                <p>账号: 110101199003033456</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+            <div class="account-card" onclick="showLogin('专业管理员', 4)">
+                <h4><i class="fas fa-book"></i> 专业管理员</h4>
+                <p>课程、岗位、能力管理</p>
+                <p>账号: 110101199004044567</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+            <div class="account-card" onclick="showLogin('课程负责人', 5)">
+                <h4><i class="fas fa-user-graduate"></i> 课程负责人</h4>
+                <p>知识点、题库、试卷管理</p>
+                <p>账号: 110101199005055678</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+            <div class="account-card" onclick="showLogin('普通教师', 6)">
+                <h4><i class="fas fa-user"></i> 普通教师</h4>
+                <p>个人信息、证书、培训报名</p>
+                <p>账号: 110101199006066789</p>
+                <span class="demo-btn">预览系统</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="features">
+        <h2><i class="fas fa-star"></i> 核心功能模块</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-users-cog"></i></div>
+                <h3>多角色权限管理</h3>
+                <p>基于RBAC的6级角色权限体系，精细化权限控制，支持多维度权限配置</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-exchange-alt"></i></div>
+                <h3>教师转型管理</h3>
+                <p>转型意愿提交、双级审核流程、转型数据统计，支持转型专业同步</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                <h3>培训管理</h3>
+                <p>培训发布、报名管理、参训审核、培训记录统计全流程管理</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-award"></i></div>
+                <h3>双师认定</h3>
+                <p>认定规则配置、证书关联、认定审核、双师资质管理</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+                <h3>课程知识管理</h3>
+                <p>课程信息维护、知识点管理、知识点-能力映射、难度分级</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-question-circle"></i></div>
+                <h3>题库与组卷</h3>
+                <p>多题型题库、题目-能力关联、智能组卷、试卷导出</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-briefcase"></i></div>
+                <h3>岗位能力体系</h3>
+                <p>就业岗位管理、岗位能力定义、能力等级配置、能力画像</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                <h3>数据统计分析</h3>
+                <p>多维度数据报表、可视化图表、数据导出、实时统计</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="architecture">
+        <h2><i class="fas fa-sitemap"></i> 系统架构</h2>
+        <div class="arch-diagram">
+            <div class="arch-layer">
+                <div class="arch-item client">
+                    <i class="fas fa-desktop"></i><br>
+                    前端界面<br>
+                    <small>jQuery + HTML5</small>
+                </div>
+            </div>
+            <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+            <div class="arch-layer">
+                <div class="arch-item server">
+                    <i class="fas fa-server"></i><br>
+                    API 接口层<br>
+                    <small>PHP RESTful</small>
+                </div>
+                <div class="arch-item server">
+                    <i class="fas fa-cogs"></i><br>
+                    业务逻辑层<br>
+                    <small>PHP Core</small>
+                </div>
+            </div>
+            <div class="arch-arrow"><i class="fas fa-arrow-down"></i></div>
+            <div class="arch-layer">
+                <div class="arch-item database">
+                    <i class="fas fa-database"></i><br>
+                    MySQL 数据库<br>
+                    <small>22张核心业务表</small>
+                </div>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-badge">PHP 7.4+</span>
+                <span class="tech-badge">MySQL 5.7+</span>
+                <span class="tech-badge">Apache</span>
+                <span class="tech-badge">XAMPP</span>
+                <span class="tech-badge">jQuery</span>
+                <span class="tech-badge">HTML5/CSS3</span>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>职业院校教师与专业管理系统 v1.0</p>
+        <p style="margin-top: 8px; opacity: 0.7;">技术架构: PHP + MySQL + jQuery | XAMPP 环境</p>
+    </footer>
+    
+    <!-- 模拟登录弹窗 -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <button class="close-btn" onclick="closeLogin()"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2 id="loginRoleTitle">登录系统</h2>
+                <p id="loginRoleDesc">请输入账号信息</p>
+            </div>
+            <div id="alertBox" class="alert alert-error"></div>
+            <form onsubmit="handleDemoLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">身份证号</label>
+                    <input type="text" id="demoIdCard" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">姓名</label>
+                    <input type="text" id="demoName" class="form-input" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">验证码</label>
+                    <div style="display: flex; gap: 12px;">
+                        <input type="text" id="demoCaptcha" class="form-input" placeholder="请输入验证码" maxlength="4">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='40'%3E%3Crect fill='%23f0f0f0' width='100' height='40'/%3E%3Ctext x='10' y='28' font-family='Arial' font-size='24' fill='%23165DFF'%3EABCD%3C/text%3E%3C/svg%3E" alt="验证码" style="height: 44px; border-radius: 8px; cursor: pointer;">
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> 进入演示系统
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const demoAccounts = {
+            1: { name: '张三', role: '学校管理员', idCard: '110101199001011234' },
+            2: { name: '李四', role: '教师工作部管理员', idCard: '110101199002022345' },
+            3: { name: '王五', role: '系部管理员', idCard: '110101199003033456' },
+            4: { name: '赵六', role: '专业管理员', idCard: '110101199004044567' },
+            5: { name: '钱七', role: '课程负责人', idCard: '110101199005055678' },
+            6: { name: '孙八', role: '普通教师', idCard: '110101199006066789' }
+        };
+        
+        function showLogin(roleName, roleId) {
+            const account = demoAccounts[roleId];
+            document.getElementById('loginRoleTitle').textContent = roleName;
+            document.getElementById('loginRoleDesc').textContent = '演示模式 - 只需输入姓名即可进入';
+            document.getElementById('demoIdCard').value = account.idCard;
+            document.getElementById('demoName').value = account.name;
+            document.getElementById('alertBox').style.display = 'none';
+            document.getElementById('loginModal').classList.add('show');
+        }
+        
+        function closeLogin() {
+            document.getElementById('loginModal').classList.remove('show');
+        }
+        
+        function handleDemoLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById('demoName').value.trim();
+            const captcha = document.getElementById('demoCaptcha').value.trim();
+            const idCard = document.getElementById('demoIdCard').value;
+            
+            const alertBox = document.getElementById('alertBox');
+            
+            if (!name) {
+                alertBox.textContent = '请输入姓名';
+                alertBox.style.display = 'block';
+                return;
+            }
+            
+            if (!captcha) {
+                alertBox.textContent = '请输入验证码';
+                alertBox.style.display = 'block';
+                return;
+            }
+            
+            // 模拟登录成功
+            const roleId = Object.keys(demoAccounts).find(key => demoAccounts[key].idCard === idCard);
+            const account = demoAccounts[roleId];
+            
+            // 保存到本地存储
+            const user = {
+                id: parseInt(roleId),
+                name: name,
+                role_id: parseInt(roleId),
+                role_name: account.role,
+                department_id: 1
+            };
+            localStorage.setItem('user', JSON.stringify(user));
+            localStorage.setItem('token', 'demo_token');
+            
+            // 跳转到管理后台
+            window.location.href = '/views/admin/index.html';
+        }
+        
+        // 点击外部关闭弹窗
+        document.getElementById('loginModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLogin();
+            }
+        });
+        
+        // ESC 关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogin();
+            }
+        });
+    </script>
+</body>
+</html>
