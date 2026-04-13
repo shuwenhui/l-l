@@ -6,7 +6,7 @@
 // 防止直接访问
 define('SYSTEM_INIT', true);
 
-// 加载配置oijiok
+// 加载配置oijioknihaot太平龙大金
 require_once dirname(__DIR__) . '/config/database.php';
 // 加载核心类
 require_once dirname(__DIR__) . '/core/Database.php';
